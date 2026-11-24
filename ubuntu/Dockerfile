@@ -1,4 +1,4 @@
-FROM ubuntu:focal
+FROM ubuntu:26.04
 MAINTAINER Hannu Kumpula <hannu.kumpula@geniem.com>
 ## Based from Onni Hakala's debian version
 
@@ -17,13 +17,12 @@ RUN set -x \
     && chown -R _apt:root /var/lib/apt/lists \
     && apt-get update -y \
     && apt-get upgrade -y \
+    # Remove the stock "ubuntu" user/group (UID/GID 1000) shipped since 24.04
+    # so downstream images can use UID/GID 1000 for their web user
+    && (userdel -r ubuntu || true) \
+    && (groupdel ubuntu || true) \
     && apt-get -y install dpkg-dev \
-    
     && apt-get -y install apt-utils apt-transport-https \
-    ##
-    # Rebuild pam with because pam_env buffersize too low in focal repo version
-
-    
     # Install ca-certificates
     && apt-get install -y --no-install-recommends curl ca-certificates gpg dirmngr gpg-agent \
     # This folder is in $PATH by default but isn't created by default
